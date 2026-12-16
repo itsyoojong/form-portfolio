@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#202120" />
+    <title>FORM — Vocal playground</title>
+    <meta name="description" content="소리를 형태로 탐색하는 미니멀 보컬 인터랙션. 모션 데모, 음역 탐색, 아↔하 비교를 체험하세요." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./dist/app.js"></script>
+  </head>
+  <body>
+    <svg class="filter-definitions" aria-hidden="true" width="0" height="0" focusable="false">
+      <defs>
+        <filter id="grain-edge" x="-15%" y="-10%" width="130%" height="120%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="17" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
+    <main class="instrument" id="instrument">
+      <header class="masthead">
+        <a class="wordmark" href="./" aria-label="FORM 홈">form<span class="wordmark-dot">.</span></a>
+        <div class="mode-switch" role="group" aria-label="빠른 실행">
+          <button id="mic-mode" >음역 측정</button>
+          <button id="mock-mode" aria-pressed="true">Mock</button>
+        </div>
+        <div class="header-actions">
+          <span class="edition">VOCAL PLAYGROUND <span>— 01</span></span>
+          <button id="menu-toggle" class="menu-toggle" aria-label="메뉴" aria-expanded="false" aria-controls="main-menu" aria-haspopup="menu">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 8h14M5 16h14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+          </button>
+          <div id="main-menu" class="main-menu" role="menu" aria-label="화면 선택" hidden>
+            <button id="menu-playground" role="menuitem">Vocal playground <span>↗</span></button>
+            <button id="menu-guide" role="menuitem">가이드 다시 보기 <span aria-hidden="true">↗</span></button>
+            <button id="menu-mini-game" role="menuitem">Mini game <span>↗</span></button>
+            <button id="menu-pitch-range" role="menuitem">음역대 측정 <span aria-hidden="true">↗</span></button>
+            <button id="menu-spectrum" role="menuitem">아↔하 탐색 <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+      </header>
+
+      <section class="stage" id="main-stage" aria-label="실시간 발성 인터랙션">
+        <div class="stage-caption"><span class="status-dot" id="status-dot"></span><span id="status">READY WHEN YOU ARE</span></div>
+        <button class="hold-surface" id="hold-surface" aria-label="샘플 움직임 조절하기" aria-describedby="interaction-hint">
+          <span class="bars" id="bars" data-state="idle" aria-hidden="true">
+            <span class="bar"><span class="bar-fill"></span><span class="bar-grain"></span><span class="bar-light"></span></span>
+            <span class="bar"><span class="bar-fill"></span><span class="bar-grain"></span><span class="bar-light"></span></span>
+            <span class="bar"><span class="bar-fill"></span><span class="bar-grain"></span><span class="bar-light"></span></span>
+            <span class="bar"><span class="bar-fill"></span><span class="bar-grain"></span><span class="bar-light"></span></span>
+          </span>
+        </button>
+        <section class="guide-panel" id="guide-panel" aria-labelledby="guide-title">
+          <p class="guide-step" id="guide-step">처음 만나는 FORM</p>
+          <h1 id="guide-title" tabindex="-1">내 소리의 모양을 알아봐요</h1>
+          <p class="guide-instruction" id="guide-instruction">편한 소리로 반응을 살펴보는 짧은 3단계 가이드</p>
+          <p class="guide-source" id="guide-source" hidden></p>
+          <div class="guide-progress" id="guide-progress" role="progressbar" aria-label="이번 단계 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+            <span id="guide-progress-fill"></span>
+          </div>
+          <p class="guide-feedback" id="guide-feedback" role="status" aria-live="polite" hidden></p>
+          <div class="guide-actions" id="guide-actions">
+            <button class="guide-primary" id="guide-primary">가이드 시작</button>
+            <button class="guide-secondary" id="guide-secondary">바로 탐색</button>
+          </div>
+        </section>
+        <div class="interaction" id="interaction-hint">
+          <p id="hint"><kbd>1–4</kbd><span>키를 누르거나 점을 터치하세요</span></p>
+          <span class="touch-hint">음역 측정과 아↔하 비교는 메뉴에서 시작하세요</span>
+        </div>
+        <p class="error" id="error" role="alert" hidden></p>
+        <span class="sr-only" id="accessible-status" role="status" aria-live="polite">입력 대기 중</span>
+      </section>
+
+      <section class="mini-workspace" id="mini-workspace" aria-label="음성 미니게임" hidden>
+        <div class="mini-topline"><button id="mini-back">← Vocal playground</button><span id="mini-eyebrow">MINI GAME</span></div>
+        <div id="mini-library" class="mini-library">
+          <p class="mini-kicker">SIMULATED INPUT · 0–4</p>
+          <h1>1–4로 시작하고,<br /><span>0으로 멈춰요.</span></h1>
+          <div class="mini-game-list">
+            <button data-game="flow"><span class="mini-number">01</span><span><strong>Flow Trail</strong><small>하나의 소리로, 길게 이어가기</small></span><span class="mini-game-glyph" aria-hidden="true">∿</span></button>
+            <button data-game="pitch"><span class="mini-number">02</span><span><strong>Pitch Path</strong><small>모의 음정으로 곡선 따라가기</small></span><span class="mini-game-glyph" aria-hidden="true">⌁</span></button>
+            <button data-game="resonance"><span class="mini-number">03</span><span><strong>Resonance Balance</strong><small>네 개의 형태에서 균형 찾기</small></span><span class="mini-game-glyph mini-four" aria-hidden="true">▮▮▮▮</span></button>
+          </div>
+          <div class="mini-loop-entry"><label for="mini-phrase">같은 구절로 다시 연습하기 <span>Before → Training → After</span></label><input id="mini-phrase" maxlength="100" placeholder="기억할 구절을 짧게 적어주세요 (선택)" /><button id="mini-loop">한 구절로 시작 <span>→</span></button></div>
+          <p class="mini-disclaimer">B/T 피드백과 추천은 데모입니다. 실제 발성 문제·개선 판정이 아닙니다.</p>
+        </div>
+        <div id="mini-round" class="mini-round" hidden>
+          <div class="mini-round-heading"><h1 id="mini-round-title">Flow Trail</h1><button id="mini-retry" aria-label="이번 연습 다시 시작">↻</button></div>
+          <p id="mini-round-note"></p>
+          <button id="mini-hold" class="mini-scene" aria-label="게임 입력 조절하기">
+            <svg id="mini-svg" viewBox="0 0 800 340" aria-hidden="true" hidden>
+              <defs><linearGradient id="mini-fade"><stop offset="0" stop-color="#9fbd8a" stop-opacity=".04"/><stop offset=".28" stop-color="#9fbd8a" stop-opacity=".18"/><stop offset="1" stop-color="#9fbd8a" stop-opacity=".04"/></linearGradient></defs>
+              <path id="mini-corridor" fill="none" stroke="url(#mini-fade)" stroke-width="91" stroke-linecap="round"/>
+              <path id="mini-road-ticks" fill="none" stroke="#b6c9a8" stroke-opacity=".25" stroke-width="89" stroke-dasharray="2 64"/>
+              <path id="mini-path" fill="none" stroke="#869b7b" stroke-opacity=".65" stroke-width="1.3" stroke-dasharray="18 34"/>
+              <circle id="mini-player" cx="220" cy="170" r="10" fill="#e3e5df"/>
+            </svg>
+            <span class="bars" id="mini-balance" aria-hidden="true">
+              <span class="bar"><span class="bar-fill"></span><span class="bar-grain"></span><span class="bar-light"></span></span>
+              <span class="bar"><span class="bar-fill"></span><span class="bar-grain"></span><span class="bar-light"></span></span>
+              <span class="bar"><span class="bar-fill"></span><span class="bar-grain"></span><span class="bar-light"></span></span>
+              <span class="bar"><span class="bar-fill"></span><span class="bar-grain"></span><span class="bar-light"></span></span>
+            </span>
+          </button>
+          <div class="mini-progress"><span id="mini-progress-fill"></span></div>
+          <div class="mini-round-footer"><span id="mini-live-status" role="status" aria-live="polite">데모 입력 대기 중</span><span id="mini-progress-label">입력 중에만 진행 · 20초</span></div>
+          <p id="mini-lives" class="mini-lives" role="status" aria-live="polite" hidden></p>
+          <div class="mini-input-hint" id="mini-input-mic"><button id="mini-listen" aria-pressed="false">소리 감지 켜기</button><span id="mini-listen-state">소리를 내면 진행 · 조용해지면 멈춤</span></div>
+          <p class="mini-input-hint" id="mini-input-mock" hidden>Mock 입력 · 0 대기 · 1–4 프리셋<span>Controls에서 F0와 진행 속도를 조절하세요</span></p>
+        </div>
+        <div id="mini-result" class="mini-result" hidden>
+          <div class="mini-result-mark" aria-hidden="true">· · · ·</div>
+          <h1 id="mini-result-title"></h1><p id="mini-result-note"></p>
+          <div id="mini-compare" hidden>
+            <div class="mini-comparison-grid">
+              <div><span>BEFORE / 점선</span><svg id="mini-before-trace" viewBox="0 0 240 80" aria-label="이전 구절 상대 음정 흔적" role="img"></svg><p id="mini-before-detail"></p></div>
+              <div><span>AFTER / 실선</span><svg id="mini-after-trace" viewBox="0 0 240 80" aria-label="이후 구절 상대 음정 흔적" role="img"></svg><p id="mini-after-detail"></p></div>
+            </div>
+            <details><summary>비교 지표와 한계</summary><p id="mini-comparison-detail"></p></details>
+          </div>
+          <button class="mini-primary" id="mini-next">연습 시작</button>
+          <p class="mini-disclaimer">데모 관찰 · 녹음 저장 없음 · 발성 개선 판정 아님</p>
+        </div>
+      </section>
+
+      <section class="mini-workspace pitch-workspace" id="pitch-workspace" aria-labelledby="pitch-title" hidden>
+        <div class="mini-topline"><button id="pitch-back">← Vocal playground</button><span id="measure-eyebrow">PITCH RANGE</span></div>
+        <div class="pitch-intro">
+          <h1 id="pitch-title" tabindex="-1">음역대 측정</h1>
+          <p id="measure-step" class="measure-step"></p>
+          <div class="measure-visual" id="measure-visual">
+            <svg class="measure-ring" viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="122" pathLength="100" id="measure-progress" /></svg>
+            <div class="pitch-orb" id="measure-orb"><span id="measure-note">·</span></div>
+            <span id="measure-needle" aria-hidden="true"></span>
+          </div>
+          <section id="pitch-result" class="pitch-result" aria-label="측정 음역 비교 결과" hidden></section>
+          <section id="spectrum-live" class="spectrum-live" aria-label="내 아와 하 사이에서 탐색하기" hidden>
+            <div class="spectrum-endpoints"><span>아</span><span>하</span></div>
+            <div id="spectrum-axis" class="spectrum-axis" role="img" aria-label="아와 하 사이 내 소리 위치 · 입력 대기">
+              <span class="spectrum-midpoint" aria-hidden="true"></span>
+              <span id="spectrum-marker" class="spectrum-marker" aria-hidden="true" hidden></span>
+            </div>
+            <p id="spectrum-position" role="status">소리를 기다리고 있어요</p>
+          </section>
+          <p id="measure-instruction"></p>
+          <p id="measure-status" class="pitch-pending" role="status" aria-live="polite"></p>
+          <div class="measure-actions">
+            <button class="mini-primary" id="measure-start">측정 시작</button>
+            <button class="mini-primary" id="measure-confirm" hidden>다음</button>
+            <button class="measure-secondary" id="measure-stop" hidden>중단</button>
+            <button class="measure-secondary" id="measure-reset">처음부터</button>
+          </div>
+          <div id="measure-review" hidden>
+            <audio id="measure-audio" preload="metadata" hidden></audio>
+            <p id="measure-auto-selection"></p>
+            <button id="measure-play" class="measure-secondary">자동 선택 구간 듣기</button>
+            <button id="measure-accept" class="mini-primary">이 소리를 기준으로 사용</button>
+            <button id="measure-retake" class="measure-secondary">다시 녹음</button>
+          </div>
+          <div id="measure-results" hidden></div>
+          <details id="measure-detail"><summary>측정 범위와 분석 정보</summary><p id="measure-detail-text"></p></details>
+          <p class="measure-privacy" id="measure-privacy">이 화면의 녹음은 브라우저 메모리에만 보관됩니다.<br />화면을 나가면 삭제되며 자동 학습에 사용되지 않습니다.</p>
+        </div>
+      </section>
+
+      <aside class="debug-panel" id="debug-panel" aria-labelledby="debug-title" hidden>
+        <div class="debug-heading"><h1 id="debug-title">Playground controls</h1><button id="close-debug" aria-label="개발자 패널 닫기">×</button></div>
+        <p class="debug-note">숫자 키 1–4로 예시를 바꾸고 표면과 높이를 맞춰 보세요. 초록빛은 시뮬레이션의 목표 상태입니다.</p>
+        <fieldset id="mock-controls">
+          <legend>MOCK INPUT</legend>
+          <label class="mock-voice-toggle"><input id="mock-voice" type="checkbox" /> 입력 시뮬레이션</label>
+          <div class="presets" role="group" aria-label="데모 상태">
+            <button data-preset="idle">0 대기</button><button data-preset="breathy">1 흐림</button><button data-preset="clear">2 선명</button><button data-preset="target">3 Target</button><button data-preset="grain">4 질감</button>
+          </div>
+          <label class="control">B · Surface quality <output id="b-output">+0.65</output><input id="b-control" aria-label="B surface quality" type="range" min="-1" max="1" step="0.01" value="0.65" /></label>
+          <div class="surface-legend" aria-hidden="true"><span>− grain</span><span>0 clean</span><span>+ diffuse</span></div>
+          <label class="control">T · Geometry <output id="t-output">0.15</output><input id="t-control" aria-label="T geometry" type="range" min="0" max="1" step="0.01" value="0.15" /></label>
+          <div class="sub-controls">
+            <label>Bar 1<input id="score-0" type="range" min="0" max="1" step="0.01" value="0.17" /></label>
+            <label>Bar 2<input id="score-1" type="range" min="0" max="1" step="0.01" value="0.95" /></label>
+            <label>Bar 3<input id="score-2" type="range" min="0" max="1" step="0.01" value="0.56" /></label>
+            <label>Bar 4<input id="score-3" type="range" min="0" max="1" step="0.01" value="0.95" /></label>
+          </div>
+          <div id="mini-mock-controls" hidden>
+            <label class="control">F0 · Hz <input id="mini-f0" aria-label="Mock F0" type="range" min="80" max="600" step="1" value="220" /></label>
+            <label class="control">Game speed <input id="mini-speed" aria-label="Mock game speed" type="range" min="0.5" max="1.5" step="0.1" value="1" /></label>
+          </div>
+          <p class="keyboard-note">← → B 조절 · ↓ ↑ T 조절 · 0–4 프리셋</p>
+        </fieldset>
+        <div class="readout-heading"><span>LIVE READOUT</span><span id="adapter-name">MOCK</span></div>
+        <dl class="readouts" id="readouts"></dl>
+        <p class="debug-note">음역과 아↔하 도구에서만 마이크를 사용합니다. 녹음은 브라우저 안에서 처리합니다.</p>
+      </aside>
+
+      <footer class="footer">
+        <div class="principles"><span>B <i>surface</i></span><span>T <i>geometry</i></span><span>Target <i>light</i></span></div>
+        <span class="disclosure">샘플 데이터 · 실제 분석 아님</span>
+        <button class="debug-toggle" id="debug-toggle" aria-expanded="false" aria-controls="debug-panel"><span class="code-icon">⌘</span> Controls <kbd>D</kbd></button>
+      </footer>
+    </main>
+  </body>
+</html>

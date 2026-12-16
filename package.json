@@ -1,0 +1,28 @@
+{
+  "name": "form-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser vocal playground and reproducible synthetic audio classification experiments",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:demo": "npm run build && node scripts/build-demo.mjs",
+    "dev": "npm run build:demo && node server.mjs",
+    "start": "node server.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src tests scripts server.mjs public",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build:demo"
+  },
+  "devDependencies": {
+    "typescript": "6.0.2",
+    "eslint": "9.39.1",
+    "@eslint/js": "9.39.1",
+    "@typescript-eslint/parser": "8.69.0",
+    "globals": "16.5.0",
+    "jsdom": "26.1.0"
+  }
+}
